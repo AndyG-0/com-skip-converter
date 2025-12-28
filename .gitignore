@@ -1,0 +1,10 @@
+node_modules/
+examples/
+dist/
+.env
+
+# Docker data directories (local development only)
+input/
+output/
+logs/
+

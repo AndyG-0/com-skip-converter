@@ -1,0 +1,31 @@
+{
+  "name": "com-skip-convertor",
+  "version": "0.0.0",
+  "description": "Convert between .edl (comskip) and .cut cutlists for media players",
+  "main": "lib/index.js",
+  "bin": {
+    "com-skip-convertor": "bin/convert.js"
+  },
+  "scripts": {
+    "start": "node bin/convert.js",
+    "test": "node ./test/run-tests.js",
+    "test:integration": "node ./test/integration.js",
+    "release": "semantic-release"
+  },
+  "keywords": ["edl","cut","comskip","converter","jellyfin","cli"],
+  "author": "AndyG-0",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AndyG-0/com-skip-convertor.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "release": {
+    "branches": ["main"]
+  }
+}

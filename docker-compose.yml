@@ -1,0 +1,75 @@
+version: '3.9'
+
+services:
+  com-skip-converter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: com-skip-converter:latest
+    container_name: com-skip-converter
+    environment:
+      # Cron schedule (default: daily at 2 AM)
+      - CRON_SCHEDULE=${CRON_SCHEDULE:-0 2 * * *}
+      
+      # Conversion settings
+      - CONVERT_TO=${CONVERT_TO:-auto}  # 'auto' will detect files and create the missing counterpart
+      - INPUT_DIR=${INPUT_DIR:-/data/input}  # single-input compatibility
+      - INPUT_DIRS=${INPUT_DIRS:-}          # optional: comma-separated list of input folders to process (useful for multiple mounts)
+      - OUTPUT_DIR=${OUTPUT_DIR:-}          # optional: global output override (if empty, outputs are written next to source files)
+      - OUTPUT_DIRS=${OUTPUT_DIRS:-}        # optional: comma-separated list of output folders matching INPUT_DIRS
+      
+      # Auto-overwrite existing files (true/false)
+      - AUTO_OVERWRITE=${AUTO_OVERWRITE:-false}
+      
+      # Enable recursive directory scanning (true/false)
+      - RECURSIVE=${RECURSIVE:-true}
+      
+      # Enable verbose logging (true/false)
+      - VERBOSE=${VERBOSE:-false}
+      
+      # Enable dry-run mode (true/false) - shows what would be converted without converting
+      - DRY_RUN=${DRY_RUN:-false}
+
+      # Optional: set timezone if needed
+      - TZ=${TZ:-UTC}
+    
+    volumes:
+      # Input directory for files to convert (single-input compatibility)
+      - ${HOST_INPUT_DIR:-.}/input:/data/input
+
+      # Example: map multiple Comskip folders (then set INPUT_DIRS or let the entrypoint auto-discover child folders)
+      # - ${HOST_INPUT_DIR1:-/path/to/comskip1}:/data/input/comskip1
+      # - ${HOST_INPUT_DIR2:-/path/to/comskip2}:/data/input/comskip2
+      # Or mount many under one base and let the entrypoint discover them:
+      # - /host/comskip-A:/data/input/comskip-A
+      # - /host/comskip-B:/data/input/comskip-B
+
+      # Output directory for converted files (optional global override)
+      - ${HOST_OUTPUT_DIR:-.}/output:/data/output
+      
+      # Logs directory
+      - ${HOST_LOGS_DIR:-.}/logs:/data/logs
+    
+    restart: unless-stopped
+    
+    # Resource limits (optional)
+    deploy:
+      resources:
+        limits:
+          cpus: '${DOCKER_CPU_LIMIT:-0.5}'
+          memory: ${DOCKER_MEMORY_LIMIT:-256M}
+        reservations:
+          cpus: '${DOCKER_CPU_RESERVATION:-0.25}'
+          memory: ${DOCKER_MEMORY_RESERVATION:-128M}
+
+  # Optional: healthcheck service
+  healthcheck:
+    image: alpine:latest
+    entrypoint: /bin/sh -c 'while true; do [ -f /data/logs/healthcheck ] && echo "OK" || echo "UNHEALTHY"; sleep 300; done'
+    volumes:
+      - ${HOST_LOGS_DIR:-.}/logs:/data/logs
+    depends_on:
+      - com-skip-converter
+    restart: unless-stopped
+    profiles:
+      - healthcheck

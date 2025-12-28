@@ -1,0 +1,26 @@
+name: integration
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install dependencies
+        run: npm ci
+      - name: Run unit tests
+        run: npm test
+      - name: Run integration test (entrypoint)
+        env:
+          CONVERT_TO: auto
+          AUTO_OVERWRITE: true
+          RECURSIVE: true
+          CONVERT_BIN: ./bin/convert.js
+        run: npm run test:integration
